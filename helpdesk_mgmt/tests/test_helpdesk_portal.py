@@ -72,6 +72,18 @@ class TestHelpdeskPortalBase(HttpCaseWithUserPortal):
 
 
 class TestHelpdeskPortal(TestHelpdeskPortalBase):
+    def test_portal_home_links_to_tickets_before_the_first_ticket(self) -> None:
+        customer = new_test_user(
+            self.env, login="first-ticket-customer", groups="base.group_portal"
+        )
+        self.assertFalse(self.get_new_tickets(customer))
+        self.authenticate(customer.login, customer.login)
+
+        response = self.url_open("/my")
+        self.assertEqual(response.status_code, 200)
+        page = html.fromstring(response.content)
+        self.assertTrue(page.xpath("//a[@href='/my/tickets']"))
+
     def test_submit_ticket_01(self):
         self.authenticate("test-basic-user", "test-basic-user")
         self._submit_ticket()
